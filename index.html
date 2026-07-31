@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Eco-Breath | Mobile Dashboard</title>
+  <!-- Main Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Centered Mobile Container Wrapper (Desktop Ambient View) -->
+  <div class="mobile-app-container">
+    
+    <!-- Sliding Navigation Drawer (Constrained inside mobile bounds) -->
+    <aside class="nav-drawer" id="nav-drawer">
+      <div class="drawer-header">
+        <div class="drawer-logo">
+          <i data-lucide="wind" style="width: 24px; height: 24px;"></i>
+        </div>
+        <div class="drawer-title-wrap">
+          <h2>Eco-Breath</h2>
+          <p>IoT Monitor</p>
+        </div>
+      </div>
+
+      <ul class="nav-list">
+        <li class="nav-item active" data-target="home">
+          <i data-lucide="home"></i> Home Monitor
+        </li>
+        <li class="nav-item" data-target="predictive">
+          <i data-lucide="trending-up"></i> Predictive Analysis
+        </li>
+        <li class="nav-item" data-target="about">
+          <i data-lucide="info"></i> About Project
+        </li>
+        <li class="nav-item action-item" id="btn-drawer-theme">
+          <i data-lucide="sun-moon"></i> Switch Theme
+        </li>
+      </ul>
+
+      <div class="drawer-footer">
+        <div class="connection-pill disconnected" id="db-status-pill">
+          <span class="pulse-dot-db" style="width: 8px; height: 8px; border-radius: 50%; background: currentColor;"></span>
+          <span id="db-status-text">Simulated Data</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Overlay for navigation drawer -->
+    <div class="drawer-overlay" id="drawer-overlay"></div>
+
+    <!-- Header bar -->
+    <header class="app-header">
+      <button class="menu-trigger" id="btn-menu">
+        <i data-lucide="menu"></i>
+      </button>
+      <div class="app-title-container">
+        <i data-lucide="wind" class="logo-icon" style="width: 18px; height: 18px;"></i>
+        <span class="app-title">Eco-Breath</span>
+      </div>
+      <div class="header-actions" style="display: flex; gap: 8px;">
+        <button class="theme-trigger" id="btn-theme-toggle" title="Toggle Light/Dark Theme">
+          <i data-lucide="moon" id="icon-theme"></i>
+        </button>
+        <button class="settings-trigger" id="btn-settings">
+          <i data-lucide="settings"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable content area -->
+    <main class="app-content">
+
+      <!-- 1. HOME VIEW -->
+      <div class="app-view active-view" id="view-home">
+        
+        <!-- Radial AQI Gauge Card -->
+        <div class="glass-card aqi-main-card">
+          <div class="card-title">
+            <i data-lucide="activity" style="width: 16px; height: 16px; color: var(--color-safe);"></i>
+            Air Quality Index (AQI)
+          </div>
+          <div class="aqi-radial-container">
+            <svg class="aqi-svg" width="160" height="160" viewBox="0 0 160 160">
+              <circle class="aqi-track" cx="80" cy="80" r="70" />
+              <circle class="aqi-progress" id="aqi-ring" cx="80" cy="80" r="70" stroke-dasharray="440" stroke-dashoffset="440" />
+            </svg>
+            <div class="aqi-value-display">
+              <span class="aqi-number" id="val-aqi">0</span>
+              <span class="aqi-label">AQI PPM</span>
+            </div>
+          </div>
+          <div class="aqi-status-text" id="txt-aqi-status">Healthy</div>
+        </div>
+
+        <!-- Temperature & Humidity Row -->
+        <div class="metrics-grid">
+          <div class="glass-card mini-metric-card">
+            <div class="card-title" style="margin-bottom: 0.5rem;">
+              <i data-lucide="thermometer" style="width: 14px; height: 14px; color: var(--color-accent-temp);"></i>
+              Temperature
+            </div>
+            <div class="mini-metric-value-wrap">
+              <span class="mini-metric-value" id="val-temp">0.0</span>
+              <span class="mini-metric-unit">°C</span>
+            </div>
+          </div>
+          <div class="glass-card mini-metric-card">
+            <div class="card-title" style="margin-bottom: 0.5rem;">
+              <i data-lucide="droplet" style="width: 14px; height: 14px; color: var(--color-accent-humi);"></i>
+              Humidity
+            </div>
+            <div class="mini-metric-value-wrap">
+              <span class="mini-metric-value" id="val-humidity">0</span>
+              <span class="mini-metric-unit">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Target threshold slider card -->
+        <div class="glass-card threshold-card">
+          <div class="threshold-header">
+            <span class="card-title" style="margin-bottom: 0;">
+              <i data-lucide="sliders" style="width: 16px; height: 16px; color: var(--color-info);"></i>
+              Auto-Trigger Target
+            </span>
+            <span class="threshold-badge" id="lbl-threshold">150 PPM</span>
+          </div>
+          <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.5rem;">
+            Trigger fan and relay automatically if current air quality exceeds this value.
+          </p>
+          <div class="slider-container">
+            <input type="range" min="50" max="400" value="150" class="slider-input" id="slider-threshold">
+            <div class="slider-labels">
+              <span>50 PPM</span>
+              <span>400 PPM</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trigger outputs (Fan & Relay states) -->
+        <div class="actuators-grid">
+          <div class="glass-card actuator-card" id="card-fan">
+            <div class="actuator-icon-wrap">
+              <i data-lucide="fan" class="fan-icon"></i>
+            </div>
+            <div class="actuator-info">
+              <span class="actuator-name">Exhaust Fan</span>
+              <span class="actuator-status" id="lbl-fan-status">Off</span>
+            </div>
+          </div>
+          
+          <div class="glass-card actuator-card" id="card-relay">
+            <div class="actuator-icon-wrap">
+              <i data-lucide="zap"></i>
+            </div>
+            <div class="actuator-info">
+              <span class="actuator-name">AC Relay</span>
+              <span class="actuator-status" id="lbl-relay-status">Off</span>
+            </div>
+            <div class="relay-pulse-dot"></div>
+          </div>
+        </div>
+
+        <!-- Trend graph -->
+        <div class="glass-card">
+          <div class="card-title">
+            <i data-lucide="line-chart" style="width: 16px; height: 16px; color: var(--color-info);"></i>
+            Environmental Trends
+          </div>
+          <div style="height: 150px; position: relative;">
+            <canvas id="chart-trends"></canvas>
+          </div>
+        </div>
+
+        <!-- Virtual Sandbox Board -->
+        <div class="glass-card simulation-card">
+          <div class="simulation-toggle-wrap">
+            <span class="card-title" style="margin-bottom: 0;">
+              <i data-lucide="play" style="width: 16px; height: 16px; color: var(--color-warning);"></i>
+              Virtual Hardware Board
+            </span>
+            <label class="sim-switch">
+              <input type="checkbox" id="toggle-simulation" checked>
+              <span class="sim-slider"></span>
+            </label>
+          </div>
+          <p style="font-size: 0.75rem; color: var(--text-secondary); margin-bottom: 0.8rem;" id="sim-desc-text">
+            Simulating data. Toggle OFF to read from physical Firebase hardware inputs.
+          </p>
+          
+          <div class="simulation-controls visible" id="sim-controls">
+            <div class="sim-control-row">
+              <label>AQI</label>
+              <input type="range" min="0" max="400" value="120" class="slider-input" id="sim-slider-aqi" style="flex-grow: 1;">
+              <span class="sim-val-bubble" id="sim-val-aqi">120 PPM</span>
+            </div>
+            <div class="sim-control-row" style="margin-top: 8px;">
+              <label>Temp</label>
+              <input type="range" min="15" max="45" value="26.5" class="slider-input" id="sim-slider-temp" style="flex-grow: 1;">
+              <span class="sim-val-bubble" id="sim-val-temp">26.5°C</span>
+            </div>
+            <div class="sim-control-row" style="margin-top: 8px;">
+              <label>Humi</label>
+              <input type="range" min="20" max="95" value="55" class="slider-input" id="sim-slider-humi" style="flex-grow: 1;">
+              <span class="sim-val-bubble" id="sim-val-humi">55%</span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 2. PREDICTIVE ANALYSIS VIEW -->
+      <div class="app-view" id="view-predictive">
+        
+        <!-- Health forecast dial -->
+        <div class="glass-card">
+          <div class="card-title">
+            <i data-lucide="shield-alert" style="width: 16px; height: 16px; color: var(--color-warning);"></i>
+            AI Exposure Forecast
+          </div>
+          <div class="risk-level-display">
+            <h3 style="font-size: 1.5rem; font-weight: 700;" id="pred-risk-title">Moderate Risk</h3>
+            <p style="font-size: 0.8rem; color: var(--text-secondary); margin-top: 4px;">
+              Based on current environmental parameters.
+            </p>
+            <div class="risk-meter-container">
+              <div class="risk-meter-fill" id="pred-risk-bar"></div>
+            </div>
+            <div class="risk-label-group">
+              <span>Safe</span>
+              <span>Moderate</span>
+              <span>Unhealthy</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 24h predictive graph -->
+        <div class="glass-card">
+          <div class="card-title">
+            <i data-lucide="hourglass" style="width: 16px; height: 16px; color: var(--color-info);"></i>
+            24-Hour Forecast
+          </div>
+          <div style="height: 160px; position: relative;">
+            <canvas id="chart-predictions"></canvas>
+          </div>
+        </div>
+
+        <!-- Prediction health insight lists -->
+        <div class="prediction-insights">
+          <div class="insight-item">
+            <div class="insight-icon" id="insight-ventilation-icon">
+              <i data-lucide="wind" style="width: 16px; height: 16px;"></i>
+            </div>
+            <div class="insight-content">
+              <h4 id="insight-ventilation-title">Keep Exhaust Running</h4>
+              <p id="insight-ventilation-text">High humidity combined with static air quality dictates a 30% increase in filtration cycles.</p>
+            </div>
+          </div>
+
+          <div class="insight-item">
+            <div class="insight-icon warning" id="insight-health-icon">
+              <i data-lucide="heart" style="width: 16px; height: 16px;"></i>
+            </div>
+            <div class="insight-content">
+              <h4 id="insight-health-title">Mild Activity Suggested</h4>
+              <p id="insight-health-text">Sensitive individuals may experience minor throat irritation in the afternoon due to predicted spikes.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- 3. ABOUT VIEW -->
+      <div class="app-view" id="view-about">
+        
+        <div class="glass-card">
+          <div class="card-title">
+            <i data-lucide="leaf" style="width: 16px; height: 16px; color: var(--color-safe);"></i>
+            Project Eco-Breath
+          </div>
+          <div class="about-text">
+            <p>
+              <span class="about-highlight">Eco-Breath</span> is an intelligent, low-cost air quality monitoring and automated ventilation mitigation system designed for residential and light-industrial environments.
+            </p>
+            <p>
+              Powered by an ESP32 microcontroller, it continuously samples volatile organic compounds (VOCs), carbon monoxide (CO), temperature, and humidity.
+            </p>
+            <p>
+              By utilizing a dynamic threshold loop, the hardware instantly acts to trigger cooling fans and high-capacity exhaust relays when local pollutants cross safety standards, minimizing long-term indoor exposure.
+            </p>
+          </div>
+        </div>
+
+        <!-- Wire connection schema -->
+        <div class="glass-card">
+          <div class="card-title">
+            <i data-lucide="cpu" style="width: 16px; height: 16px; color: var(--color-info);"></i>
+            Hardware Wiring Diagram
+          </div>
+          <div class="schematic-box">
+            <div class="schematic-graphics">
+              <!-- Node 1: Sensors -->
+              <div class="schema-node sensor">
+                <i data-lucide="thermometer-snowflake"></i>
+                DHT/MQ
+              </div>
+
+              <!-- Node 2: ESP32 Hub -->
+              <div class="schema-node center-hub">
+                <i data-lucide="radio"></i>
+                ESP32
+              </div>
+
+              <!-- Node 3: Actuators -->
+              <div class="schema-node actuator">
+                <i data-lucide="fan"></i>
+                Relay/Fan
+              </div>
+
+              <!-- SVG Connections -->
+              <svg class="schema-link-svg">
+                <path class="schema-path" d="M 68,90 L 140,90" />
+                <path class="schema-path-active input" d="M 68,90 L 140,90" />
+                <path class="schema-path" d="M 220,90 L 292,90" />
+                <path class="schema-path-active output" d="M 220,90 L 292,90" />
+              </svg>
+            </div>
+            <div style="font-size: 0.65rem; color: var(--text-muted); text-align: center; margin-top: 8px;">
+              Green: Inputs. Yellow: Output triggers.
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+
+    </main>
+
+    <!-- Slide-Up Settings/Firebase Config Panel (Slides inside container) -->
+    <div class="settings-modal" id="settings-panel">
+      <div class="settings-header">
+        <h3>Firebase Database Settings</h3>
+        <button class="btn-close" id="btn-close-settings">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      
+      <div class="settings-info-box">
+        Setup Firebase Realtime Database. Go to your <a href="https://console.firebase.google.com/" target="_blank">Firebase Console</a>, create a project, and copy credentials.
+      </div>
+
+      <div class="settings-form">
+        <div class="form-group">
+          <label>API Key</label>
+          <input type="text" class="form-input" id="fb-apiKey" placeholder="AIzaSyA1...">
+        </div>
+        <div class="form-group">
+          <label>Database URL</label>
+          <input type="text" class="form-input" id="fb-databaseURL" placeholder="https://your-app-default-rtdb.firebaseio.com">
+        </div>
+        <div class="form-group">
+          <label>Auth Domain</label>
+          <input type="text" class="form-input" id="fb-authDomain" placeholder="your-app.firebaseapp.com">
+        </div>
+        <div class="form-group">
+          <label>Project ID</label>
+          <input type="text" class="form-input" id="fb-projectId" placeholder="your-app-id">
+        </div>
+        <div class="form-group" style="margin-top: 1rem;">
+          <button class="btn-primary" id="btn-save-settings" style="width: 100%; justify-content: center;">
+            <i data-lucide="save"></i> Save & Connect
+          </button>
+          <button class="btn-secondary" id="btn-reset-fb" style="width: 100%; justify-content: center; margin-top: 8px;">
+            Disconnect & Simulate
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating notifications inside mobile boundaries -->
+    <div class="toast-container" id="toast-wrap"></div>
+
+  </div>
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Firebase Script Integration modules -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
